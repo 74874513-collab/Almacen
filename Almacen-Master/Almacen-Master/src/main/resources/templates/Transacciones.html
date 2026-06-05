@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Transacciones | MULTIPRO PERU S.A.C.</title>
+
+    <link rel="stylesheet"
+          href="/css/stylesTransaccion.css">
+
+</head>
+
+<body>
+
+<header class="topbar">
+    <h1>MULTIPRO PERU S.A.C.</h1>
+    <span>Sistema de Inventario</span>
+</header>
+
+<nav>
+
+    <ul>
+        <th:block
+                th:if="${session.usuarioLogueado.usuRol != 'Asistente'}">
+
+            <li>
+                <a href="/Categoria">
+                    Lista de Categorías
+                </a>
+            </li>
+
+            <li>
+                <a href="/Proveedor">
+                    Lista de Proveedores
+                </a>
+            </li>
+
+            <li>
+                <a href="/Destino">
+                    Lista de Destinos
+                </a>
+            </li>
+
+            <li>
+                <a href="/Contacto">
+                    Contacto
+                </a>
+            </li>
+        </th:block>
+        <li>
+            <a href="/Gestion">
+                Lista de Productos
+            </a>
+        </li>
+        <li>
+            <a href="/Main">
+                Menú Principal
+            </a>
+        </li>
+        <th:block
+                th:if="${session.usuarioLogueado.usuRol != 'Asistente'}">
+            <li>
+                <a href="/Metrica">
+                    Métricas
+                </a>
+            </li>
+
+            <li>
+                <a href="/Publicidad">
+                    Publicidad
+                </a>
+            </li>
+
+            <li>
+                <a href="/Usuario">
+                    Usuarios
+                </a>
+            </li>
+        </th:block>
+        <li>
+            <a href="/Transacciones">
+                <u>Transacciones</u>
+            </a>
+        </li>
+    </ul>
+
+</nav>
+
+<main class="container">
+    <p th:if="${errorPermiso}"
+       class="error-permiso">
+
+        [[${errorPermiso}]]
+
+    </p>
+    <div class="header-section">
+
+        <h2>Gestión de Transacciones</h2>
+
+        <form method="get"
+              action="/Transacciones"
+              class="filtro-fechas">
+
+            <label>Desde:</label>
+
+            <input type="date"
+                   name="fechaInicio"
+                   th:value="${fechaInicio}">
+
+            <label>Hasta:</label>
+
+            <input type="date"
+                   name="fechaFin"
+                   th:value="${fechaFin}">
+
+
+            <label>Responsable:</label>
+
+            <select name="responsable">
+
+                <option value="">
+                    Todos
+                </option>
+
+                <option
+                        th:each="u : ${responsablesDisponibles}"
+                        th:value="${u.id_Usuario}"
+                        th:text="${u.usuNombre}"
+                        th:selected="${u.id_Usuario == responsable}">
+                </option>
+
+            </select>
+            <th:block
+                    th:if="${session.usuarioLogueado.usuRol != 'Asistente'}">
+            <label>Asignado:</label>
+
+            <select name="asignado">
+
+                <option value="">
+                    Todos
+                </option>
+
+                <option
+                        th:each="u : ${asistentes}"
+                        th:value="${u.id_Usuario}"
+                        th:text="${u.usuNombre}"
+                        th:selected="${u.id_Usuario == asignado}">
+                </option>
+
+            </select>
+            </th:block>
+
+            <button type="submit"
+                    class="btn-agregar">
+
+                Filtrar
+
+            </button>
+
+            <a href="/Transacciones"
+               class="btn-agregar">
+                Limpiar filtros
+            </a>
+
+
+
+        </form>
+        <th:block
+                th:if="${session.usuarioLogueado.usuRol != 'Asistente'}">
+        <a href="/NuevaTransaccion"
+           class="btn-agregar">
+
+            + Nueva Transacción
+
+        </a>
+        </th:block>
+
+    </div>
+
+    <div class="tabla-contenedor">
+
+        <table>
+
+            <thead>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Tipo</th>
+                <th>Origen/Destino</th>
+                <th>Responsable</th>
+                <th>Asignado</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Acción</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="t : ${transacciones}">
+
+                <td th:text="${t.idTransaccion}"></td>
+
+                <td th:text="${t.tipo}"></td>
+
+                <td th:text="${origenDestino[t.idTransaccion]}"></td>
+
+                <td th:text="${responsables[t.idTransaccion]}"></td>
+
+                <td th:text="${asignados[t.idTransaccion]}"></td>
+
+                <td th:text="${t.fecha}"></td>
+
+                <td th:text="${t.hora}"></td>
+
+                <td>
+
+                    <a
+                            th:href="@{/VerMasTransaccion/{id}(id=${t.idTransaccion})}"
+                            class="btn">
+
+                        Ver más
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>
